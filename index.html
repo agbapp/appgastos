@@ -11,8 +11,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis gastos">
+<meta name="color-scheme" content="light dark">
 <script>
-  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') { document.documentElement.dataset.theme = t; document.querySelector('meta[name=color-scheme]').content = t; } } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,6 +202,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 .sheet-sec{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:14px 0 2px}
 .sheet-item{display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid var(--line); cursor:pointer}
 .sheet-item input{width:20px; height:20px; accent-color:var(--accent); flex:none; margin:0}
+option,optgroup{background:var(--surface); color:var(--ink)}
+/* selector de categoría con íconos */
+.cat-btn{display:flex; align-items:center; gap:10px; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:6px 12px 6px 6px; min-height:52px; text-align:left}
+.cat-btn:focus-visible,.cat-btn.abierto{border-color:var(--accent)}
+.cat-btn > span:not(.ico){flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500}
+.cat-btn > span.vacio-txt{font-weight:400; color:var(--muted)}
+.cat-btn > .ti-chevron-down{color:var(--muted); font-size:18px}
+.cat-buscar{margin-bottom:6px}
+.cat-op{display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:9px 4px; text-align:left}
+.cat-op span:not(.ico){flex:1; min-width:0}
+.cat-op small{display:block; font-size:12px; color:var(--muted)}
+.cat-op.on{color:var(--accent); font-weight:500}
+.cat-op .ti-check{color:var(--accent); font-size:20px}
 .graf{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin:12px 0 4px}
 .graf-ctrl{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
 .graf-dona{position:relative; height:290px}
@@ -302,11 +316,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
       <h1 id="g-titulo">Cargar gasto</h1>
       <form id="g-form" novalidate>
         <div class="field">
-          <label class="f" for="g-cat">Categoría</label>
-          <div style="display:flex; gap:10px; align-items:center">
+          <span class="f" id="g-cat-lbl">Categoría</span>
+          <button type="button" class="cat-btn" id="g-cat-btn" aria-labelledby="g-cat-lbl g-cat-txt" aria-haspopup="dialog">
             <span class="ico" id="g-ico"><i class="ti ti-tag" aria-hidden="true"></i></span>
-            <select id="g-cat"></select>
-          </div>
+            <span id="g-cat-txt" class="vacio-txt">Elegí una categoría</span>
+            <i class="ti ti-chevron-down" aria-hidden="true"></i>
+          </button>
+          <select id="g-cat" hidden tabindex="-1" aria-hidden="true"></select>
         </div>
         <div class="field" id="g-per-wrap" hidden>
           <label class="f" for="g-per">Paga el vencimiento de</label>
@@ -509,6 +525,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
   </div>
 </div>
 
+<div class="sheet" id="cat-sheet" hidden>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="cat-sheet-tit">
+    <div class="sheet-head"><strong id="cat-sheet-tit">Elegí una categoría</strong><button type="button" class="link" id="cat-sheet-x">Cerrar</button></div>
+    <input type="text" id="cat-buscar" class="cat-buscar" placeholder="Buscar…" autocomplete="off" aria-label="Buscar categoría">
+    <div class="sheet-list" id="cat-list"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -607,6 +631,8 @@ const gruposDe = id => state.grupos.filter(g => g.espacio_id === id).sort((a, b)
 function aplicarTema(t){
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
+  const m = document.querySelector('meta[name=color-scheme]');
+  if (m) m.content = (t === 'light' || t === 'dark') ? t : 'light dark';
 }
 $$('input[name=tema]').forEach(r => {
   r.checked = r.value === (localStorage.getItem('tema') || 'auto');
@@ -896,6 +922,9 @@ async function alCambiarCat(o = {}){
   $('#g-imp-lbl').textContent = labelImporte('Importe', c ? c.espacio_id : state.esp);
   $('#g-ico').style.background = c ? colorOk(c.color) : 'var(--line)';
   $('#g-ico').innerHTML = `<i class="ti ti-${esc(c?.icono || 'tag')}" aria-hidden="true"></i>`;
+  const txt = $('#g-cat-txt');
+  txt.textContent = c ? (c.espacio_id === state.esp ? c.nombre : `${c.nombre} (${espNombre(c.espacio_id)})`) : 'Elegí una categoría';
+  txt.classList.toggle('vacio-txt', !c);
   $('#g-imp').placeholder = '0';
   const wrap = $('#g-per-wrap');
   if (!c || !c.es_fija) { wrap.hidden = true; return; }
@@ -919,6 +948,56 @@ async function alCambiarCat(o = {}){
   }
 }
 $('#g-cat').onchange = () => { if (!state.editGasto) $('#g-imp').value = ''; alCambiarCat(); };
+/* ----- panel para elegir categoría (con ícono) ----- */
+function abrirCatSheet(){
+  $('#cat-buscar').value = '';
+  renderCatSheet();
+  $('#cat-sheet').hidden = false;
+  $('#g-cat-btn').classList.add('abierto');
+  const on = $('#cat-list .cat-op.on');
+  if (on) on.scrollIntoView({ block:'center' });
+  if (matchMedia('(hover:hover)').matches) $('#cat-buscar').focus();
+}
+function cerrarCatSheet(){
+  if ($('#cat-sheet').hidden) return;
+  $('#cat-sheet').hidden = true;
+  $('#g-cat-btn').classList.remove('abierto');
+  $('#g-cat-btn').focus();
+}
+function renderCatSheet(){
+  const q = $('#cat-buscar').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const actual = $('#g-cat').value;
+  // usa las opciones del select (mismas categorías, mismo orden y grupos)
+  let h = '', sec = null, hay = false;
+  $$('#g-cat option').forEach(o => {
+    if (!o.value) return;
+    const c = cat(o.value); if (!c) return;
+    if (q && !norm(o.textContent).includes(q)) return;
+    const g = o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : null;
+    if (g && g !== sec) { sec = g; h += `<div class="sheet-sec">${esc(g)}</div>`; }
+    const on = o.value === actual;
+    h += `<button type="button" class="cat-op${on ? ' on' : ''}" data-id="${o.value}">
+      <span class="ico sm" style="background:${colorOk(c.color)}"><i class="ti ti-${esc(c.icono || 'tag')}" aria-hidden="true"></i></span>
+      <span>${esc(o.textContent)}${c.es_fija ? '<small>Con vencimiento</small>' : ''}</span>
+      ${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</button>`;
+    hay = true;
+  });
+  $('#cat-list').innerHTML = hay ? h : '<p class="muted">No hay categorías que coincidan.</p>';
+}
+$('#g-cat-btn').onclick = abrirCatSheet;
+$('#cat-buscar').oninput = renderCatSheet;
+$('#cat-sheet-x').onclick = cerrarCatSheet;
+$('#cat-sheet').onclick = e => { if (e.target.id === 'cat-sheet') cerrarCatSheet(); };
+$('#cat-list').onclick = e => {
+  const b = e.target.closest('.cat-op'); if (!b) return;
+  const cambio = $('#g-cat').value !== b.dataset.id;
+  $('#g-cat').value = b.dataset.id;
+  cerrarCatSheet();
+  if (cambio) $('#g-cat').onchange();
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCatSheet(); });
+
 $('#g-per').onchange = () => {
   const otro = $('#g-per').value === '__otro';
   $('#g-per-otro').hidden = !otro;
