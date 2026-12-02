@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B475D">
+<meta name="color-scheme" content="light dark" id="meta-cs">
 <title>Mis gastos</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icono.svg">
@@ -12,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis gastos">
 <script>
-  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') { document.documentElement.dataset.theme = t; document.getElementById('meta-cs').content = t; } } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +65,7 @@ button{cursor:pointer}
 .muted{color:var(--muted)}
 
 /* ---------- estructura ---------- */
-main{padding:calc(16px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom)); max-width:1080px; margin:0 auto}
+main{overflow-x:clip; padding:calc(16px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom)); max-width:1080px; margin:0 auto}
 .tabs{position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--surface); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); z-index:10}
 .tabs button{flex:1; background:none; border:0; padding:9px 2px 8px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11.5px; color:var(--muted)}
 .tabs button i{font-size:22px}
@@ -132,8 +133,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 .mes-titulo{font-size:44px; font-weight:600; letter-spacing:-.03em; line-height:1; margin:4px 0 6px; color:var(--title)}
 .resumen{color:var(--muted); margin:0 0 8px}
 .resumen b{color:var(--ink); font-weight:600}
-.inicio-grid{display:grid; gap:8px}
-@media (min-width:1100px){ .inicio-grid{grid-template-columns:1.25fr 1fr; gap:40px; align-items:start} }
+.inicio-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
+@media (min-width:1100px){ .inicio-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:40px; align-items:start} }
 .lista{display:flex; flex-direction:column; gap:8px}
 .vto{display:flex; align-items:stretch; width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:0; overflow:hidden}
 .vto:hover{border-color:var(--accent)}
@@ -144,10 +145,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 .vto.late .stub b,.vto.late .stub small{color:var(--danger)}
 .vto-body{flex:1; display:flex; align-items:center; gap:12px; padding:12px 14px; min-width:0}
 .vto-txt{flex:1; min-width:0}
-.vto-txt strong{display:block; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.vto-txt strong{display:block; font-weight:500; overflow-wrap:break-word; hyphens:auto}
 .vto-txt span{font-size:13px; color:var(--muted)}
 .vto.late .vto-txt span{color:var(--danger)}
 .vto-imp{font-weight:500; white-space:nowrap}
+@media (max-width:420px){
+  .stub{width:50px} .stub b{font-size:21px}
+  .vto-body{gap:10px; padding:11px 12px}
+  .vto-body .ico{width:34px; height:34px; font-size:18px}
+}
 .vacio{background:var(--surface); border:1px dashed var(--line); border-radius:var(--r); padding:20px; color:var(--muted)}
 .vacio p{margin:0 0 12px}
 
@@ -169,7 +175,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 
 /* ---------- categorías / grupos / espacios ---------- */
 .fija-campos{border-left:3px solid var(--accent); padding-left:14px; margin:4px 0 16px}
-.dos{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.dos{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px}
 .off{opacity:.55}
 .head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap}
 .head h1{margin:0}
@@ -231,6 +237,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 .tabs button.aviso{position:relative}
 .tabs button.aviso::after{content:""; position:absolute; top:6px; right:calc(50% - 16px); width:9px; height:9px; border-radius:50%; background:var(--danger)}
 @media (min-width:900px){ .tabs button.aviso::after{top:50%; right:12px; transform:translateY(-50%)} }
+
+/* ---------- panel de categorías ---------- */
+.cat-btn{display:flex; align-items:center; gap:10px; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:5px 12px 5px 5px; min-height:50px; text-align:left}
+.cat-btn span.t{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cat-btn.vacio span.t{color:var(--muted)}
+.cat-item{display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:9px 4px; text-align:left}
+.cat-item.on{color:var(--accent); font-weight:600}
+.cat-item.on::after{content:"\2713"; margin-left:auto; color:var(--accent)}
 
 /* ---------- login ---------- */
 .auth{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px}
@@ -340,11 +354,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
       <h1 id="g-titulo">Cargar gasto</h1>
       <form id="g-form" novalidate>
         <div class="field">
-          <label class="f" for="g-cat">Categoría</label>
-          <div style="display:flex; gap:10px; align-items:center">
+          <label class="f" for="g-cat-btn">Categoría</label>
+          <button type="button" class="cat-btn" id="g-cat-btn">
             <span class="ico" id="g-ico"><i class="ti ti-tag" aria-hidden="true"></i></span>
-            <select id="g-cat"></select>
-          </div>
+            <span class="t" id="g-cat-txt">Elegí una categoría</span>
+            <i class="ti ti-chevron-down muted" aria-hidden="true"></i>
+          </button>
+          <select id="g-cat" hidden></select>
         </div>
         <div class="field" id="g-per-wrap" hidden>
           <label class="f" for="g-per">Paga el vencimiento de</label>
@@ -610,6 +626,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
   </div>
 </div>
 
+<div class="sheet" id="catsheet" hidden>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="catsheet-tit">
+    <div class="sheet-head"><strong id="catsheet-tit">Categoría</strong><button type="button" class="link" id="catsheet-cerrar">Cerrar</button></div>
+    <div class="sheet-list" id="catsheet-list"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -713,6 +736,7 @@ const gruposDe = id => state.grupos.filter(g => g.espacio_id === id).sort((a, b)
 function aplicarTema(t){
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
+  $('#meta-cs').content = (t === 'light' || t === 'dark') ? t : 'light dark';
 }
 $$('input[name=tema]').forEach(r => {
   r.checked = r.value === (localStorage.getItem('tema') || 'auto');
@@ -1013,7 +1037,43 @@ function abrirCargar(o = {}){
   alCambiarCat({ periodo: g ? (g.periodo || '') : o.periodo, desdeVto: !!o.categoria_id });
 }
 
+function pintarBotonCat(){
+  const c = cat($('#g-cat').value);
+  const op = $('#g-cat').selectedOptions[0];
+  $('#g-cat-txt').textContent = c ? (op?.textContent || c.nombre) : 'Elegí una categoría';
+  $('#g-cat-btn').classList.toggle('vacio', !c);
+}
+function abrirCatSheet(){
+  const actual = $('#g-cat').value;
+  let h = '';
+  [...$('#g-cat').children].forEach(n => {
+    const ops = n.tagName === 'OPTGROUP' ? [...n.children] : [n];
+    if (n.tagName === 'OPTGROUP') h += `<div class="sheet-sec">${esc(n.label)}</div>`;
+    ops.filter(o => o.value).forEach(o => {
+      const c = cat(o.value);
+      h += `<button type="button" class="cat-item ${o.value === actual ? 'on' : ''}" data-id="${o.value}">${ico(c?.icono, c?.color)}<span>${esc(o.textContent)}</span></button>`;
+    });
+  });
+  $('#catsheet-list').innerHTML = h || '<p class="muted">Este espacio todavía no tiene categorías. Crealas en la sección Categorías.</p>';
+  $('#catsheet').hidden = false;
+  ($('#catsheet-list .cat-item.on') || $('#catsheet-list .cat-item'))?.focus();
+}
+const cerrarCatSheet = () => { $('#catsheet').hidden = true; };
+$('#g-cat-btn').onclick = abrirCatSheet;
+$('#catsheet-cerrar').onclick = cerrarCatSheet;
+$('#catsheet').onclick = e => {
+  if (e.target.id === 'catsheet') return cerrarCatSheet();
+  const b = e.target.closest('.cat-item');
+  if (!b) return;
+  cerrarCatSheet();
+  if (b.dataset.id === $('#g-cat').value) return;
+  $('#g-cat').value = b.dataset.id;
+  $('#g-cat').dispatchEvent(new Event('change'));
+  $('#g-cat-btn').focus();
+};
+
 async function alCambiarCat(o = {}){
+  pintarBotonCat();
   const c = cat($('#g-cat').value);
   $('#g-imp-lbl').textContent = labelImporte('Importe', c ? c.espacio_id : state.esp);
   $('#g-ico').style.background = c ? colorOk(c.color) : 'var(--line)';
@@ -1173,7 +1233,7 @@ $('#sheet-list').onchange = e => {
 $('#sheet-todos').onclick = () => { state.f[sheetTipo].clear(); renderSheet(); };
 $('#sheet-ok').onclick = cerrarSheet;
 $('#sheet').onclick = e => { if (e.target.id === 'sheet') cerrarSheet(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarSheet(); cerrarCatSheet(); } });
 
 $$('input[name=c-modo]').forEach(r => r.onchange = () => {
   const mes = $('input[name=c-modo]:checked').value === 'mes';
