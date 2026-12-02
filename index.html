@@ -11,9 +11,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mis gastos">
-<meta name="color-scheme" content="light dark">
 <script>
-  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') { document.documentElement.dataset.theme = t; document.querySelector('meta[name=color-scheme]').content = t; } } catch (e) {}
+  try { const t = localStorage.getItem('tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,25 +201,36 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 .sheet-sec{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:14px 0 2px}
 .sheet-item{display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid var(--line); cursor:pointer}
 .sheet-item input{width:20px; height:20px; accent-color:var(--accent); flex:none; margin:0}
-option,optgroup{background:var(--surface); color:var(--ink)}
-/* selector de categoría con íconos */
-.cat-btn{display:flex; align-items:center; gap:10px; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:6px 12px 6px 6px; min-height:52px; text-align:left}
-.cat-btn:focus-visible,.cat-btn.abierto{border-color:var(--accent)}
-.cat-btn > span:not(.ico){flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500}
-.cat-btn > span.vacio-txt{font-weight:400; color:var(--muted)}
-.cat-btn > .ti-chevron-down{color:var(--muted); font-size:18px}
-.cat-buscar{margin-bottom:6px}
-.cat-op{display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:9px 4px; text-align:left}
-.cat-op span:not(.ico){flex:1; min-width:0}
-.cat-op small{display:block; font-size:12px; color:var(--muted)}
-.cat-op.on{color:var(--accent); font-weight:500}
-.cat-op .ti-check{color:var(--accent); font-size:20px}
 .graf{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin:12px 0 4px}
 .graf-ctrl{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
 .graf-dona{position:relative; height:290px}
 .graf-barras{position:relative; height:240px; margin-top:24px}
 .totales .multi{display:flex; flex-direction:column; align-items:flex-end; gap:2px}
 .totales .multi strong{font-size:22px}
+
+/* ---------- selector gasto/ingreso, ingresos, usuarios ---------- */
+.seg{display:inline-flex; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px; margin-bottom:16px}
+.seg button{border:0; background:none; border-radius:999px; padding:8px 22px; font-weight:500; color:var(--muted)}
+.seg button.on{background:var(--accent); color:var(--accent-ink)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin:16px 0}
+.metricas{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin:16px 0 4px}
+.metrica{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:12px 10px}
+.metrica span{display:block; font-size:13px; color:var(--muted)}
+.metrica strong{display:block; font-size:clamp(14px, 4vw, 19px); font-weight:600; color:var(--title); margin-top:2px; overflow-wrap:anywhere}
+.metrica.pos strong{color:var(--accent)}
+.metrica.neg strong{color:var(--danger)}
+.mes-head{display:flex; justify-content:space-between; gap:12px; font-weight:600; color:var(--title); margin:18px 2px 6px}
+.usr{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; background:var(--surface); flex-wrap:wrap}
+.filas > .usr:nth-child(even){background:var(--zebra)}
+.usr .t{min-width:0}
+.usr .t strong{display:block; font-weight:500; overflow-wrap:anywhere}
+.usr .t span{font-size:13px; color:var(--muted)}
+.usr-btns{display:flex; gap:6px}
+.btn.sm{min-height:34px; padding:6px 12px; font-size:14px}
+.sub-tit{font-size:14px; font-weight:600; color:var(--muted); margin:14px 0 6px}
+.tabs button.aviso{position:relative}
+.tabs button.aviso::after{content:""; position:absolute; top:6px; right:calc(50% - 16px); width:9px; height:9px; border-radius:50%; background:var(--danger)}
+@media (min-width:900px){ .tabs button.aviso::after{top:50%; right:12px; transform:translateY(-50%)} }
 
 /* ---------- login ---------- */
 .auth{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px}
@@ -264,13 +274,26 @@ option,optgroup{background:var(--surface); color:var(--ink)}
 <section id="auth" class="auth" hidden>
   <form class="auth-box" id="auth-form" novalidate>
     <div class="mes-titulo">Mis gastos</div>
-    <p class="muted" id="auth-sub">Entrá con tu cuenta.</p>
+    <p class="muted" id="a-sub">Entrá con tu cuenta.</p>
     <div class="field"><label class="f" for="a-email">Mail</label><input type="email" id="a-email" autocomplete="email" placeholder="nombre@gmail.com"></div>
     <div class="field"><label class="f" for="a-pass">Contraseña</label><input type="password" id="a-pass" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></div>
     <button class="btn primary block" id="a-btn">Entrar</button>
     <p class="err" id="a-err" hidden></p>
     <p class="muted" style="margin-top:20px"><span id="a-alt-txt">¿No tenés cuenta?</span> <button type="button" class="link" id="a-alt">Crear cuenta</button></p>
   </form>
+</section>
+
+<!-- =================== CUENTA PENDIENTE =================== -->
+<section id="pendiente" class="auth" hidden>
+  <div class="auth-box">
+    <div class="mes-titulo">Mis gastos</div>
+    <h2 id="p-tit" style="font-size:20px; margin:12px 0 8px"></h2>
+    <p class="muted" id="p-txt"></p>
+    <div class="row-btns">
+      <button type="button" class="btn primary" id="p-reintentar">Volver a comprobar</button>
+      <button type="button" class="btn" id="p-salir">Salir</button>
+    </div>
+  </div>
 </section>
 
 <!-- =================== APP =================== -->
@@ -313,16 +336,15 @@ option,optgroup{background:var(--surface); color:var(--ink)}
 
     <!-- ---------- CARGAR ---------- -->
     <section class="view narrow" id="v-cargar" hidden>
+      <div class="seg" id="g-seg"><button type="button" data-ir="gasto" class="on">Gasto</button><button type="button" data-ir="ingreso">Ingreso</button></div>
       <h1 id="g-titulo">Cargar gasto</h1>
       <form id="g-form" novalidate>
         <div class="field">
-          <span class="f" id="g-cat-lbl">Categoría</span>
-          <button type="button" class="cat-btn" id="g-cat-btn" aria-labelledby="g-cat-lbl g-cat-txt" aria-haspopup="dialog">
+          <label class="f" for="g-cat">Categoría</label>
+          <div style="display:flex; gap:10px; align-items:center">
             <span class="ico" id="g-ico"><i class="ti ti-tag" aria-hidden="true"></i></span>
-            <span id="g-cat-txt" class="vacio-txt">Elegí una categoría</span>
-            <i class="ti ti-chevron-down" aria-hidden="true"></i>
-          </button>
-          <select id="g-cat" hidden tabindex="-1" aria-hidden="true"></select>
+            <select id="g-cat"></select>
+          </div>
         </div>
         <div class="field" id="g-per-wrap" hidden>
           <label class="f" for="g-per">Paga el vencimiento de</label>
@@ -344,6 +366,63 @@ option,optgroup{background:var(--surface); color:var(--ink)}
       </form>
     </section>
 
+    <!-- ---------- INGRESOS ---------- -->
+    <section class="view" id="v-ingresos" hidden style="max-width:640px">
+      <div class="seg"><button type="button" data-ir="gasto">Gasto</button><button type="button" data-ir="ingreso" class="on">Ingreso</button></div>
+      <h1>Ingresos</h1>
+      <div class="chips" style="margin-bottom:14px">
+        <label><input type="radio" name="n-modo" value="mes" checked>Por mes</label>
+        <label><input type="radio" name="n-modo" value="rango">Entre fechas</label>
+      </div>
+      <div class="filtros">
+        <div id="n-mes-wrap"><label class="f" for="n-mes">Mes</label><input type="month" id="n-mes"></div>
+        <div id="n-desde-wrap" hidden><label class="f" for="n-desde">Desde</label><input type="date" id="n-desde"></div>
+        <div id="n-hasta-wrap" hidden><label class="f" for="n-hasta">Hasta</label><input type="date" id="n-hasta"></div>
+      </div>
+      <p class="err" id="n-err" hidden></p>
+      <div class="metricas" id="n-metricas"></div>
+
+      <form class="card" id="n-form" novalidate>
+        <h2 id="n-form-tit" style="margin-top:0">Nuevo ingreso</h2>
+        <div class="field"><span class="f">Cuenta</span><div class="chips" id="n-cuenta"></div></div>
+        <div class="dos">
+          <div class="field"><label class="f" for="n-imp" id="n-imp-lbl">Importe</label><input type="text" inputmode="decimal" id="n-imp" class="num" placeholder="0"></div>
+          <div class="field"><label class="f" for="n-fecha">Fecha</label><input type="date" id="n-fecha"></div>
+        </div>
+        <div class="field"><label class="f" for="n-obs">Observación</label><input type="text" id="n-obs" placeholder="Sueldo, venta, alquiler… (opcional)"></div>
+        <p class="err" id="n-form-err" hidden></p>
+        <div class="row-btns">
+          <button class="btn primary" id="n-ok" style="flex:1">Guardar ingreso</button>
+          <button type="button" class="btn" id="n-cancel" hidden>Cancelar</button>
+        </div>
+        <button type="button" class="btn danger" id="n-del" hidden style="margin-top:12px"><i class="ti ti-trash" aria-hidden="true"></i>Eliminar ingreso</button>
+      </form>
+
+      <h2>Por cuenta</h2>
+      <div id="n-cuentas"></div>
+      <p style="margin:10px 0 0"><button type="button" class="link" id="n-admin-cuentas">Administrar cuentas</button></p>
+
+      <div class="card" id="n-cuentas-panel" hidden>
+        <div class="head"><h2 style="margin:0">Cuentas</h2><button type="button" class="btn sm" id="n-cta-nueva"><i class="ti ti-plus" aria-hidden="true"></i>Nueva</button></div>
+        <p class="muted" style="font-size:13px; margin:4px 0 12px">Son las mismas para todos tus espacios. Efectivo funciona como una cuenta más.</p>
+        <div id="n-cta-lista"></div>
+        <div id="n-cta-form" hidden>
+          <div class="field"><label class="f" for="n-cta-nombre">Nombre</label><input type="text" id="n-cta-nombre" placeholder="Banco Nación, Mercado Pago…"></div>
+          <div class="field" id="n-cta-activa-wrap" hidden><label class="switch">Activa<input type="checkbox" id="n-cta-activa"></label></div>
+          <p class="err" id="n-cta-err" hidden></p>
+          <div class="row-btns">
+            <button type="button" class="btn primary" id="n-cta-ok" style="flex:1">Guardar cuenta</button>
+            <button type="button" class="btn" id="n-cta-cancel">Cancelar</button>
+          </div>
+          <button type="button" class="btn danger" id="n-cta-del" hidden style="margin-top:8px"><i class="ti ti-trash" aria-hidden="true"></i>Eliminar cuenta</button>
+        </div>
+        <p style="margin:12px 0 0"><button type="button" class="link" id="n-cta-cerrar">Listo</button></p>
+      </div>
+
+      <h2>Movimientos</h2>
+      <div id="n-lista"></div>
+    </section>
+
     <!-- ---------- CONSULTAS ---------- -->
     <section class="view" id="v-consultas" hidden>
       <div class="print-only" id="print-head"></div>
@@ -351,6 +430,7 @@ option,optgroup{background:var(--surface); color:var(--ink)}
       <div class="chips" style="margin-bottom:14px; align-items:center">
         <label><input type="radio" name="c-modo" value="mes" checked>Por mes</label>
         <label><input type="radio" name="c-modo" value="rango">Entre fechas</label>
+        <label id="c-pormes-wrap" hidden><input type="checkbox" id="c-pormes"><i class="ti ti-calendar-month" aria-hidden="true"></i> Discriminar por mes</label>
         <button type="button" class="chip-btn" id="c-graf-btn" style="margin-left:auto"><i class="ti ti-chart-donut" aria-hidden="true"></i> Gráfico</button>
       </div>
       <div class="filtros">
@@ -502,13 +582,18 @@ option,optgroup{background:var(--surface); color:var(--ink)}
       <h2>Espacios</h2>
       <button class="btn" id="aj-espacios"><i class="ti ti-layout-grid" aria-hidden="true"></i>Administrar espacios</button>
       <h2>Copia de seguridad</h2>
-      <p class="muted" style="font-size:14px; margin:0 0 10px">Descarga un archivo con todos tus espacios, grupos, categorías y gastos. Guardalo en un lugar seguro, por ejemplo en Google Drive.</p>
+      <p class="muted" style="font-size:14px; margin:0 0 10px">Descarga un archivo con todos tus espacios, grupos, categorías, gastos e ingresos. Guardalo en un lugar seguro, por ejemplo en Google Drive.</p>
       <div class="row-btns" style="margin:0">
         <button type="button" class="btn primary" id="aj-backup"><i class="ti ti-download" aria-hidden="true"></i>Descargar copia</button>
         <label class="btn" for="aj-restore-file" style="cursor:pointer"><i class="ti ti-upload" aria-hidden="true"></i>Restaurar copia</label>
         <input type="file" id="aj-restore-file" accept=".json,application/json" hidden>
       </div>
       <p class="muted" id="aj-backup-info" style="font-size:13px; margin:8px 0 0"></p>
+      <div id="aj-admin" hidden>
+        <h2>Usuarios</h2>
+        <p class="muted" style="font-size:14px; margin:0">Las personas que se registran quedan pendientes hasta que las apruebes. Quitar el acceso no borra sus datos.</p>
+        <div id="aj-usuarios"></div>
+      </div>
       <h2>Cuenta</h2>
       <p class="muted" id="aj-mail" style="margin:0 0 10px"></p>
       <button class="btn" id="btn-salir"><i class="ti ti-logout" aria-hidden="true"></i>Salir</button>
@@ -522,14 +607,6 @@ option,optgroup{background:var(--surface); color:var(--ink)}
     <p class="muted" style="font-size:13px; margin:0 0 6px">Sin nada marcado, se incluyen todos.</p>
     <div class="sheet-list" id="sheet-list"></div>
     <button type="button" class="btn primary block" id="sheet-ok">Listo</button>
-  </div>
-</div>
-
-<div class="sheet" id="cat-sheet" hidden>
-  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="cat-sheet-tit">
-    <div class="sheet-head"><strong id="cat-sheet-tit">Elegí una categoría</strong><button type="button" class="link" id="cat-sheet-x">Cerrar</button></div>
-    <input type="text" id="cat-buscar" class="cat-buscar" placeholder="Buscar…" autocomplete="off" aria-label="Buscar categoría">
-    <div class="sheet-list" id="cat-list"></div>
   </div>
 </div>
 
@@ -597,14 +674,17 @@ function traducirError(e, ctx){
   const m = e?.message || String(e);
   if (e?.code === '23505') return ctx === 'espacio' ? 'Ya tenés un espacio con ese nombre.'
     : ctx === 'grupo' ? 'Ya tenés un grupo con ese nombre en este espacio.'
+    : ctx === 'cuenta' ? 'Ya tenés una cuenta con ese nombre.'
     : 'Ya tenés una categoría con ese nombre en este espacio.';
   if (e?.code === '23503') return ctx === 'espacio'
-    ? 'Este espacio tiene categorías, así que no se puede eliminar. Desactivalo para que deje de aparecer.'
+    ? 'Este espacio tiene categorías o ingresos cargados, así que no se puede eliminar. Desactivalo para que deje de aparecer.'
+    : ctx === 'cuenta' ? 'Esta cuenta tiene ingresos cargados, así que no se puede eliminar. Desactivala para que deje de aparecer.'
     : 'Esta categoría tiene gastos cargados, así que no se puede eliminar. Desactivala para que deje de aparecer.';
   if (/Invalid login credentials/i.test(m)) return 'Mail o contraseña incorrectos.';
   if (/Email not confirmed/i.test(m)) return 'Todavía no confirmaste tu mail. Revisá tu bandeja de entrada.';
   if (/already registered/i.test(m)) return 'Ya existe una cuenta con ese mail.';
   if (/Password should be/i.test(m)) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (/row-level security/i.test(m)) return 'Tu cuenta todavía no está aprobada.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'No hay conexión. Revisá internet y probá de nuevo.';
   return m;
 }
@@ -614,7 +694,9 @@ const state = { user:null, espacios:[], grupos:[], esp:null, cats:[], pend:[], r
   editGasto:null, volverA:null, editCat:null, editEsp:null, editGrupo:null, desdeElegir:false,
   kIcono:'tag', kColor:COLOR_DEF, grIcono:'folder', grColor:COLOR_DEF,
   f:{ esp:new Set(), grupo:new Set(), cat:new Set() }, rango:null, gMon:null,
-  verGraf: localStorage.getItem('verGrafico') === '1', gDim: localStorage.getItem('graficoDim') || 'grupo' };
+  verGraf: localStorage.getItem('verGrafico') === '1', gDim: localStorage.getItem('graficoDim') || 'grupo',
+  perfil:null, admin:false, cuentas:[], ingRes:[], editIng:null, editCta:null,
+  porMes: localStorage.getItem('porMes') === '1', porMesActivo:false };
 const cat = id => state.cats.find(c => c.id === id);
 const grupo = id => state.grupos.find(g => g.id === id);
 const espacio = id => state.espacios.find(e => e.id === id);
@@ -631,8 +713,6 @@ const gruposDe = id => state.grupos.filter(g => g.espacio_id === id).sort((a, b)
 function aplicarTema(t){
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
-  const m = document.querySelector('meta[name=color-scheme]');
-  if (m) m.content = (t === 'light' || t === 'dark') ? t : 'light dark';
 }
 $$('input[name=tema]').forEach(r => {
   r.checked = r.value === (localStorage.getItem('tema') || 'auto');
@@ -659,7 +739,7 @@ $('#auth-form').onsubmit = async ev => {
     if (modoRegistro) {
       const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin + location.pathname } });
       if (error) throw error;
-      if (!data.session) showErr('#a-err', 'Te mandamos un mail para confirmar la cuenta. Abrí el link y después entrá acá.');
+      if (!data.session) showErr('#a-err', 'Te mandamos un mail para confirmar la cuenta. Abrí el link y después entrá acá. Tu cuenta va a quedar pendiente hasta que la aprueben.');
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -674,7 +754,8 @@ function setSession(session){
   if (u && state.user?.id === u.id) return;
   state.user = u;
   $('#auth').hidden = !!u;
-  $('#app').hidden = !u;
+  $('#app').hidden = true;
+  $('#pendiente').hidden = true;
   if (u) setTimeout(iniciarApp, 0);
 }
 
@@ -682,7 +763,8 @@ function setSession(session){
 function go(view){
   if (view !== 'elegir') state.view = view;
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + view);
-  $$('.tabs button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  const tab = view === 'ingresos' ? 'cargar' : view;
+  $$('.tabs button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === tab));
   window.scrollTo(0, 0);
 }
 function abrirVista(v){
@@ -690,7 +772,12 @@ function abrirVista(v){
   else if (v === 'categorias') { go(v); cerrarCatForms(); }
   else if (v === 'espacios') { go(v); cerrarEspForm(); }
   else if (v === 'consultas') { go(v); buscar(); }
-  else if (v === 'ajustes') { go(v); $('#aj-mail').textContent = state.user?.email || ''; mostrarUltimaCopia(); }
+  else if (v === 'ingresos') abrirIngresos();
+  else if (v === 'ajustes') {
+    go(v); $('#aj-mail').textContent = state.user?.email || ''; mostrarUltimaCopia();
+    $('#aj-admin').hidden = !state.admin;
+    if (state.admin) renderUsuarios();
+  }
   else { go('inicio'); renderInicio(); }
 }
 $$('.tabs button[data-view]').forEach(b => b.onclick = () => abrirVista(b.dataset.view));
@@ -749,10 +836,17 @@ $('#esp-sel').onchange = () => {
 };
 
 async function iniciarApp(){
+  try {
+    if (!(await verificarPerfil())) return mostrarPendiente();
+  } catch (e) { toast(traducirError(e)); return; }
+  $('#pendiente').hidden = true;
+  $('#app').hidden = false;
   const n = new Date();
-  $('#c-mes').value = `${n.getFullYear()}-${pad(n.getMonth()+1)}`;
-  $('#c-desde').value = `${n.getFullYear()}-${pad(n.getMonth()+1)}-01`;
-  $('#c-hasta').value = hoy();
+  const mesAct = `${n.getFullYear()}-${pad(n.getMonth()+1)}`;
+  $('#c-mes').value = $('#n-mes').value = mesAct;
+  $('#c-desde').value = $('#n-desde').value = `${mesAct}-01`;
+  $('#c-hasta').value = $('#n-hasta').value = hoy();
+  $('#c-pormes').checked = state.porMes;
   try {
     await loadEspacios();
     if (!state.espacios.length) {
@@ -763,6 +857,7 @@ async function iniciarApp(){
     await Promise.all([loadGrupos(), loadCats(), loadPend()]);
   } catch (e) { toast(traducirError(e)); return; }
   mostrarElegir();
+  avisoPendientes().then(n => { if (n) toast(`Tenés ${n} ${plural(n, 'usuario esperando', 'usuarios esperando')} aprobación (en Ajustes).`); });
 }
 
 function resumenEsp(e){
@@ -903,6 +998,7 @@ function abrirCargar(o = {}){
   state.volverA = o.volver || null;
   llenarGCat(g?.categoria_id || o.categoria_id);
   showErr('#g-err', '');
+  $('#g-seg').hidden = !!g;
   $('#g-titulo').textContent = g ? 'Editar gasto' : 'Cargar gasto';
   $('#g-ok').textContent = g ? 'Guardar cambios' : 'Guardar gasto';
   $('#g-del').hidden = !g;
@@ -922,9 +1018,6 @@ async function alCambiarCat(o = {}){
   $('#g-imp-lbl').textContent = labelImporte('Importe', c ? c.espacio_id : state.esp);
   $('#g-ico').style.background = c ? colorOk(c.color) : 'var(--line)';
   $('#g-ico').innerHTML = `<i class="ti ti-${esc(c?.icono || 'tag')}" aria-hidden="true"></i>`;
-  const txt = $('#g-cat-txt');
-  txt.textContent = c ? (c.espacio_id === state.esp ? c.nombre : `${c.nombre} (${espNombre(c.espacio_id)})`) : 'Elegí una categoría';
-  txt.classList.toggle('vacio-txt', !c);
   $('#g-imp').placeholder = '0';
   const wrap = $('#g-per-wrap');
   if (!c || !c.es_fija) { wrap.hidden = true; return; }
@@ -948,56 +1041,6 @@ async function alCambiarCat(o = {}){
   }
 }
 $('#g-cat').onchange = () => { if (!state.editGasto) $('#g-imp').value = ''; alCambiarCat(); };
-/* ----- panel para elegir categoría (con ícono) ----- */
-function abrirCatSheet(){
-  $('#cat-buscar').value = '';
-  renderCatSheet();
-  $('#cat-sheet').hidden = false;
-  $('#g-cat-btn').classList.add('abierto');
-  const on = $('#cat-list .cat-op.on');
-  if (on) on.scrollIntoView({ block:'center' });
-  if (matchMedia('(hover:hover)').matches) $('#cat-buscar').focus();
-}
-function cerrarCatSheet(){
-  if ($('#cat-sheet').hidden) return;
-  $('#cat-sheet').hidden = true;
-  $('#g-cat-btn').classList.remove('abierto');
-  $('#g-cat-btn').focus();
-}
-function renderCatSheet(){
-  const q = $('#cat-buscar').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const actual = $('#g-cat').value;
-  // usa las opciones del select (mismas categorías, mismo orden y grupos)
-  let h = '', sec = null, hay = false;
-  $$('#g-cat option').forEach(o => {
-    if (!o.value) return;
-    const c = cat(o.value); if (!c) return;
-    if (q && !norm(o.textContent).includes(q)) return;
-    const g = o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : null;
-    if (g && g !== sec) { sec = g; h += `<div class="sheet-sec">${esc(g)}</div>`; }
-    const on = o.value === actual;
-    h += `<button type="button" class="cat-op${on ? ' on' : ''}" data-id="${o.value}">
-      <span class="ico sm" style="background:${colorOk(c.color)}"><i class="ti ti-${esc(c.icono || 'tag')}" aria-hidden="true"></i></span>
-      <span>${esc(o.textContent)}${c.es_fija ? '<small>Con vencimiento</small>' : ''}</span>
-      ${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}</button>`;
-    hay = true;
-  });
-  $('#cat-list').innerHTML = hay ? h : '<p class="muted">No hay categorías que coincidan.</p>';
-}
-$('#g-cat-btn').onclick = abrirCatSheet;
-$('#cat-buscar').oninput = renderCatSheet;
-$('#cat-sheet-x').onclick = cerrarCatSheet;
-$('#cat-sheet').onclick = e => { if (e.target.id === 'cat-sheet') cerrarCatSheet(); };
-$('#cat-list').onclick = e => {
-  const b = e.target.closest('.cat-op'); if (!b) return;
-  const cambio = $('#g-cat').value !== b.dataset.id;
-  $('#g-cat').value = b.dataset.id;
-  cerrarCatSheet();
-  if (cambio) $('#g-cat').onchange();
-};
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCatSheet(); });
-
 $('#g-per').onchange = () => {
   const otro = $('#g-per').value === '__otro';
   $('#g-per-otro').hidden = !otro;
@@ -1137,9 +1180,16 @@ $$('input[name=c-modo]').forEach(r => r.onchange = () => {
   $('#c-mes-wrap').hidden = !mes;
   $('#c-desde-wrap').hidden = mes;
   $('#c-hasta-wrap').hidden = mes;
+  $('#c-pormes-wrap').hidden = mes;
   buscar();
 });
 ['#c-mes', '#c-desde', '#c-hasta'].forEach(s => $(s).onchange = buscar);
+$('#c-pormes').onchange = () => {
+  state.porMes = $('#c-pormes').checked;
+  localStorage.setItem('porMes', state.porMes ? '1' : '0');
+  buscar();
+};
+const totalTxt = l => textoMonedas(sumaPorMoneda(l.map(g => [monedaDe(g.categorias.espacio_id), g.importe])));
 
 /* categorías que cumplen los filtros (null = sin filtro) */
 function catsFiltradas(){
@@ -1159,9 +1209,9 @@ function arbol(lista, niveles, prof){
   lista.forEach(g => { const k = nv.key(g); (mapa[k] ||= []).push(g); });
   return Object.entries(mapa)
     .map(([k, l]) => [k, l, l.reduce((a, g) => a + Number(g.importe), 0)])
-    .sort((a, b) => b[2] - a[2])
-    .map(([k, l, t]) => `<div class="sub ${resto.length ? 'padre' : ''}" style="padding-left:${12 + prof * 18}px">
-        <span>${esc(nv.label(k, l[0]))}</span><span class="num">${fmt(t, monedaDe(l[0].categorias.espacio_id))}</span></div>` + arbol(l, resto, prof + 1))
+    .sort((a, b) => nv.cronologico ? a[0].localeCompare(b[0]) : b[2] - a[2])
+    .map(([k, l]) => `<div class="sub ${resto.length ? 'padre' : ''}" style="padding-left:${12 + prof * 18}px">
+        <span>${esc(nv.label(k, l[0]))}</span><span class="num">${totalTxt(l)}</span></div>` + arbol(l, resto, prof + 1))
     .join('');
 }
 
@@ -1179,6 +1229,7 @@ async function buscar(){
   }
   showErr('#c-err', '');
   state.rango = { desde, hasta };
+  const porMes = state.porMesActivo = state.porMes && $('input[name=c-modo]:checked').value === 'rango';
   const ids = catsFiltradas();
   let data = [];
   if (!ids || ids.length) {
@@ -1204,12 +1255,21 @@ async function buscar(){
   if (!data.length) h = '<p class="muted">No hay gastos con esos filtros.</p>';
   else {
     const niveles = [];
+    if (porMes) niveles.push({ key: g => g.fecha.slice(0, 7), label: k => fmtPer(k), cronologico: true });
     if (variosEsp) niveles.push({ key: g => g.categorias.espacio_id, label: k => espNombre(k) });
     if (state.f.grupo.size !== 1 && data.some(g => g.categorias.grupo_id))
       niveles.push({ key: g => g.categorias.grupo_id || '', label: k => k ? (grupo(k)?.nombre || '') : 'Sin grupo' });
     if (state.f.cat.size !== 1) niveles.push({ key: g => g.categoria_id, label: (k, g) => g.categorias.nombre });
     if (niveles.length) h += `<h2>Resumen</h2><div class="filas">${arbol(data, niveles, 0)}</div>`;
-    h += `<h2>Detalle</h2><div class="filas">${data.map(g => movHTML(g, variosEsp)).join('')}</div>`;
+    if (porMes) {
+      const meses = {};
+      data.forEach(g => (meses[g.fecha.slice(0, 7)] ||= []).push(g));
+      h += '<h2>Detalle</h2>' + Object.keys(meses).sort().map(k => {
+        const l = meses[k].slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+        return `<div class="mes-head"><span>${fmtPer(k)}</span><span class="num">${totalTxt(l)}</span></div>
+          <div class="filas">${l.map(g => movHTML(g, variosEsp)).join('')}</div>`;
+      }).join('');
+    } else h += `<h2>Detalle</h2><div class="filas">${data.map(g => movHTML(g, variosEsp)).join('')}</div>`;
   }
   $('#c-res').innerHTML = h;
   $('#c-pdf').disabled = $('#c-csv').disabled = !data.length;
@@ -1693,10 +1753,12 @@ async function traerTodo(armar){
 function exportarCSV(){
   if (!state.res.length) return toast('No hay gastos para exportar.');
   const comillas = v => { const s = String(v ?? ''); return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const enc = ['Fecha', 'Espacio', 'Grupo', 'Categoría', 'Medio de pago', 'Observación', 'Importe', 'Moneda', 'Vencimiento de'];
-  const filas = state.res.map(g => {
+  const pm = state.porMesActivo;
+  const enc = [...(pm ? ['Mes'] : []), 'Fecha', 'Espacio', 'Grupo', 'Categoría', 'Medio de pago', 'Observación', 'Importe', 'Moneda', 'Vencimiento de'];
+  const lista = pm ? state.res.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)) : state.res;
+  const filas = lista.map(g => {
     const c = g.categorias, gr = c.grupo_id && grupo(c.grupo_id);
-    return [fmtFecha(g.fecha), espNombre(c.espacio_id), gr ? gr.nombre : '', c.nombre,
+    return [...(pm ? [fmtPer(g.fecha)] : []), fmtFecha(g.fecha), espNombre(c.espacio_id), gr ? gr.nombre : '', c.nombre,
       MEDIOS[g.medio_pago] || g.medio_pago, g.observacion || '', String(g.importe).replace('.', ','),
       monedaDe(c.espacio_id), g.periodo ? fmtPer(g.periodo) : ''];
   });
@@ -1710,7 +1772,7 @@ function exportarPDF(){
   const r = state.rango;
   const filtros = ['esp', 'grupo', 'cat'].map(etiquetaFiltro).join(', ');
   $('#print-head').innerHTML = `<h1>Mis gastos</h1>
-    <p>Período: ${fmtFecha(r.desde)} al ${fmtFecha(r.hasta)}<br>Filtros: ${esc(filtros)}<br>Generado el ${fmtFecha(hoy())}</p>`;
+    <p>Período: ${fmtFecha(r.desde)} al ${fmtFecha(r.hasta)}${state.porMesActivo ? ', discriminado por mes' : ''}<br>Filtros: ${esc(filtros)}<br>Generado el ${fmtFecha(hoy())}</p>`;
   const titulo = document.title;
   document.title = `Gastos ${r.desde} a ${r.hasta}`;
   window.print();
@@ -1719,7 +1781,8 @@ function exportarPDF(){
 $('#c-csv').onclick = exportarCSV;
 $('#c-pdf').onclick = exportarPDF;
 
-const TABLAS = ['espacios', 'grupos', 'categorias', 'gastos'];
+const TABLAS = ['espacios', 'grupos', 'categorias', 'gastos', 'cuentas', 'ingresos'];
+const TABLAS_BASE = ['espacios', 'grupos', 'categorias', 'gastos'];
 
 function mostrarUltimaCopia(){
   const f = localStorage.getItem('ultimaCopia');
@@ -1729,7 +1792,7 @@ function mostrarUltimaCopia(){
 $('#aj-backup').onclick = async () => {
   const btn = $('#aj-backup'); btn.disabled = true;
   try {
-    const copia = { app: 'Mis gastos', version: 1, fecha: new Date().toISOString(), usuario: state.user?.email || '' };
+    const copia = { app: 'Mis gastos', version: 2, fecha: new Date().toISOString(), usuario: state.user?.email || '' };
     for (const t of TABLAS) copia[t] = await traerTodo(() => sb.from(t).select('*').order('id'));
     descargar(`copia_mis_gastos_${hoy()}.json`, JSON.stringify(copia, null, 1), 'application/json');
     localStorage.setItem('ultimaCopia', hoy());
@@ -1749,11 +1812,12 @@ $('#aj-restore-file').onchange = async ev => {
   let copia;
   try {
     copia = JSON.parse(await archivo.text());
-    if (copia.app !== 'Mis gastos' || !TABLAS.every(t => Array.isArray(copia[t]))) throw new Error();
+    if (copia.app !== 'Mis gastos' || !TABLAS_BASE.every(t => Array.isArray(copia[t]))) throw new Error();
+    copia.cuentas ||= []; copia.ingresos ||= [];
   } catch { return toast('Ese archivo no es una copia de Mis gastos.'); }
 
   const fecha = copia.fecha ? fmtFecha(copia.fecha.slice(0, 10)) : 'fecha desconocida';
-  if (!confirm(`Copia del ${fecha}: ${copia.espacios.length} espacios, ${copia.categorias.length} categorías y ${copia.gastos.length} gastos.\n\n` +
+  if (!confirm(`Copia del ${fecha}: ${copia.espacios.length} espacios, ${copia.categorias.length} categorías, ${copia.gastos.length} gastos y ${copia.ingresos.length} ingresos.\n\n` +
     'Se van a recuperar los datos que falten y actualizar los que ya existan. No se borra nada.\n\n¿Continuar?')) return;
 
   const uid = state.user.id;
@@ -1781,7 +1845,17 @@ $('#aj-restore-file').onchange = async ev => {
 
   toast('Restaurando…');
   try {
-    for (const [tabla, filas] of [['espacios', esp], ['grupos', grs], ['categorias', cats], ['gastos', gas]]) {
+    await loadCuentas();
+    const mapCu = {};
+    const ctas = copia.cuentas.filter(c => {
+      if (cuenta(c.id)) return true;
+      const igual = state.cuentas.find(x => x.nombre === c.nombre);
+      if (igual) { mapCu[c.id] = igual.id; return false; }
+      return true;
+    });
+    const ings = copia.ingresos.map(i => ({ ...i, espacio_id: mapE[i.espacio_id] || i.espacio_id,
+      cuenta_id: mapCu[i.cuenta_id] || i.cuenta_id }));
+    for (const [tabla, filas] of [['espacios', esp], ['grupos', grs], ['categorias', cats], ['gastos', gas], ['cuentas', ctas], ['ingresos', ings]]) {
       const listas = filas.map(f => ({ ...f, user_id: uid }));
       for (let i = 0; i < listas.length; i += 500) {
         const { error } = await sb.from(tabla).upsert(listas.slice(i, i + 500), { onConflict: 'id' });
@@ -1791,6 +1865,297 @@ $('#aj-restore-file').onchange = async ev => {
     await refrescar();
     toast('Copia restaurada');
   } catch (e) { toast('No se pudo restaurar: ' + traducirError(e)); }
+};
+
+/* ================= APROBACIÓN DE USUARIOS ================= */
+async function verificarPerfil(){
+  const { data, error } = await sb.from('perfiles').select('*').eq('user_id', state.user.id).maybeSingle();
+  if (error) throw error;
+  state.perfil = data;
+  state.admin = !!(data && data.es_admin && data.estado === 'aprobado');
+  return data?.estado === 'aprobado';
+}
+function mostrarPendiente(){
+  const rech = state.perfil?.estado === 'rechazado';
+  $('#p-tit').textContent = rech ? 'Tu cuenta no tiene acceso' : 'Tu cuenta está pendiente de aprobación';
+  $('#p-txt').textContent = rech
+    ? 'Si creés que es un error, comunicate con quien te pasó la app.'
+    : `Recibimos tu registro con ${state.user.email}. Cuando lo aprueben vas a poder usar la app. Podés volver a comprobar más tarde.`;
+  $('#app').hidden = true;
+  $('#pendiente').hidden = false;
+}
+$('#p-reintentar').onclick = () => iniciarApp();
+$('#p-salir').onclick = () => sb.auth.signOut();
+
+async function avisoPendientes(){
+  if (!state.admin) return;
+  const { count } = await sb.from('perfiles').select('user_id', { count:'exact', head:true }).eq('estado', 'pendiente');
+  $('.tabs button[data-view="ajustes"]').classList.toggle('aviso', count > 0);
+  return count || 0;
+}
+
+async function renderUsuarios(){
+  const box = $('#aj-usuarios');
+  const { data, error } = await sb.from('perfiles').select('*').order('created_at', { ascending:false });
+  if (error) { box.innerHTML = `<p class="err">${esc(traducirError(error))}</p>`; return; }
+  let h = '';
+  for (const [est, tit] of [['pendiente', 'Pendientes'], ['aprobado', 'Aprobados'], ['rechazado', 'Sin acceso']]) {
+    const l = data.filter(p => p.estado === est);
+    if (!l.length) {
+      if (est === 'pendiente') h += '<p class="muted" style="font-size:14px; margin:12px 0 0">No hay solicitudes pendientes.</p>';
+      continue;
+    }
+    h += `<h3 class="sub-tit">${tit} (${l.length})</h3><div class="filas">` + l.map(p => {
+      const btn = (e, t, cls = '') => `<button type="button" class="btn sm ${cls}" data-u="${p.user_id}" data-e="${e}">${t}</button>`;
+      const btns = p.user_id === state.user.id ? '<span class="muted" style="font-size:13px">Vos</span>'
+        : est === 'pendiente' ? btn('aprobado', 'Aprobar', 'primary') + btn('rechazado', 'Rechazar')
+        : est === 'aprobado' ? btn('rechazado', 'Quitar acceso')
+        : btn('aprobado', 'Aprobar');
+      return `<div class="usr"><div class="t"><strong>${esc(p.email || '')}</strong><span>Registrado el ${fmtFecha(p.created_at.slice(0, 10))}</span></div><div class="usr-btns">${btns}</div></div>`;
+    }).join('') + '</div>';
+  }
+  box.innerHTML = h;
+  $$('#aj-usuarios button[data-u]').forEach(b => b.onclick = async () => {
+    const aprobar = b.dataset.e === 'aprobado';
+    if (!aprobar && !confirm('¿Quitarle el acceso a este usuario? Sus datos no se borran y lo podés volver a aprobar.')) return;
+    b.disabled = true;
+    const { error } = await sb.from('perfiles').update({ estado: b.dataset.e }).eq('user_id', b.dataset.u);
+    if (error) { b.disabled = false; return toast(traducirError(error)); }
+    toast(aprobar ? 'Usuario aprobado' : 'Acceso quitado');
+    renderUsuarios();
+    avisoPendientes();
+  });
+}
+
+/* ================= SELECTOR GASTO / INGRESO ================= */
+$$('.seg button').forEach(b => b.onclick = () => {
+  if (b.classList.contains('on')) return;
+  if (b.dataset.ir === 'ingreso') abrirIngresos(); else abrirCargar();
+});
+
+/* ================= INGRESOS ================= */
+const cuenta = id => state.cuentas.find(c => c.id === id);
+const icoCuenta = c => /efectivo/i.test(c?.nombre || '') ? 'cash' : 'building-bank';
+
+async function loadCuentas(){
+  const { data, error } = await sb.from('cuentas').select('*').order('created_at');
+  if (error) throw error;
+  state.cuentas = data;
+}
+
+async function abrirIngresos(){
+  go('ingresos');
+  showErr('#n-err', '');
+  try {
+    await loadCuentas();
+    if (!state.cuentas.length) {
+      const { error } = await sb.from('cuentas').insert({ nombre: 'Efectivo' });
+      if (error) throw error;
+      await loadCuentas();
+    }
+  } catch (e) { return showErr('#n-err', traducirError(e)); }
+  $('#n-cuentas-panel').hidden = true;
+  limpiarFormIng();
+  cargarIngresos();
+}
+
+$$('input[name=n-modo]').forEach(r => r.onchange = () => {
+  const mes = $('input[name=n-modo]:checked').value === 'mes';
+  $('#n-mes-wrap').hidden = !mes;
+  $('#n-desde-wrap').hidden = mes;
+  $('#n-hasta-wrap').hidden = mes;
+  cargarIngresos();
+});
+['#n-mes', '#n-desde', '#n-hasta'].forEach(s => $(s).onchange = cargarIngresos);
+
+function rangoIng(){
+  if ($('input[name=n-modo]:checked').value === 'mes') {
+    const v = $('#n-mes').value;
+    if (!v) return null;
+    const [y, m] = v.split('-').map(Number);
+    return { desde: `${v}-01`, hasta: `${v}-${pad(ultimoDia(y, m))}` };
+  }
+  const desde = $('#n-desde').value, hasta = $('#n-hasta').value;
+  if (!desde || !hasta) return null;
+  if (desde > hasta) { showErr('#n-err', 'La fecha "desde" tiene que ser anterior a "hasta".'); return null; }
+  return { desde, hasta };
+}
+
+async function cargarIngresos(){
+  const r = rangoIng();
+  if (!r) return;
+  showErr('#n-err', '');
+  try {
+    const [ings, gas] = await Promise.all([
+      traerTodo(() => sb.from('ingresos').select('*').eq('espacio_id', state.esp)
+        .gte('fecha', r.desde).lte('fecha', r.hasta)
+        .order('fecha', { ascending:false }).order('created_at', { ascending:false }).order('id')),
+      traerTodo(() => sb.from('gastos').select('id, importe, categorias!inner(espacio_id)')
+        .eq('categorias.espacio_id', state.esp).gte('fecha', r.desde).lte('fecha', r.hasta).order('id'))
+    ]);
+    state.ingRes = ings;
+    renderIngresos(gas.reduce((a, g) => a + Number(g.importe), 0));
+  } catch (e) { showErr('#n-err', traducirError(e)); }
+}
+
+function renderIngresos(totGastos){
+  const mon = monedaDe(state.esp);
+  const totIng = state.ingRes.reduce((a, i) => a + Number(i.importe), 0);
+  const dif = totIng - totGastos;
+  $('#n-metricas').innerHTML = `
+    <div class="metrica"><span>Ingresó</span><strong class="num">${fmt(totIng, mon)}</strong></div>
+    <div class="metrica"><span>Gastaste</span><strong class="num">${fmt(totGastos, mon)}</strong></div>
+    <div class="metrica ${dif < 0 ? 'neg' : 'pos'}"><span>${dif < 0 ? 'Gastaste de más' : 'Te quedan'}</span><strong class="num">${fmt(Math.abs(dif), mon)}</strong></div>`;
+
+  const por = {};
+  state.ingRes.forEach(i => por[i.cuenta_id] = (por[i.cuenta_id] || 0) + Number(i.importe));
+  const filas = Object.entries(por).sort((a, b) => b[1] - a[1]);
+  $('#n-cuentas').innerHTML = filas.length
+    ? `<div class="filas">${filas.map(([id, v]) => `<div class="sub"><span>${esc(cuenta(id)?.nombre || '')}</span><span class="num">${fmt(v, mon)}</span></div>`).join('')}</div>`
+    : '<p class="muted" style="margin:0">Todavía no hay ingresos en este período.</p>';
+
+  $('#n-lista').innerHTML = state.ingRes.length ? `<div class="filas">${state.ingRes.map(i => {
+    const c = cuenta(i.cuenta_id);
+    const det = [fmtFecha(i.fecha), i.observacion].filter(Boolean).map(esc).join(', ');
+    return `<button class="mov" data-id="${i.id}">${ico(icoCuenta(c), COLOR_DEF)}
+      <span class="t"><strong>${esc(c?.nombre || '')}</strong><span>${det}</span></span>
+      <span class="imp num">${fmt(i.importe, mon)}</span></button>`;
+  }).join('')}</div>` : '<p class="muted" style="margin:0">Sin movimientos en este período.</p>';
+  $$('#n-lista .mov').forEach(b => b.onclick = () => editarIngreso(state.ingRes.find(x => x.id === b.dataset.id)));
+}
+
+function chipsCuentas(sel){
+  const lista = state.cuentas.filter(c => c.activa || c.id === sel);
+  $('#n-cuenta').innerHTML = lista.map(c =>
+    `<label><input type="radio" name="n-cta" value="${c.id}" ${c.id === sel ? 'checked' : ''}>${esc(c.nombre)}</label>`).join('');
+}
+function limpiarFormIng(){
+  state.editIng = null;
+  $('#n-form-tit').textContent = 'Nuevo ingreso';
+  $('#n-ok').textContent = 'Guardar ingreso';
+  $('#n-cancel').hidden = $('#n-del').hidden = true;
+  const ult = localStorage.getItem('ultimaCuenta');
+  chipsCuentas(cuenta(ult)?.activa ? ult : state.cuentas.find(c => c.activa)?.id);
+  $('#n-imp').value = '';
+  $('#n-fecha').value = hoy();
+  $('#n-obs').value = '';
+  $('#n-imp-lbl').textContent = labelImporte('Importe', state.esp);
+  showErr('#n-form-err', '');
+}
+function editarIngreso(i){
+  state.editIng = i;
+  $('#n-form-tit').textContent = 'Editar ingreso';
+  $('#n-ok').textContent = 'Guardar cambios';
+  $('#n-cancel').hidden = $('#n-del').hidden = false;
+  chipsCuentas(i.cuenta_id);
+  $('#n-imp').value = importeTxt(i.importe);
+  $('#n-fecha').value = i.fecha;
+  $('#n-obs').value = i.observacion || '';
+  showErr('#n-form-err', '');
+  $('#n-form').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+$('#n-cancel').onclick = limpiarFormIng;
+
+$('#n-form').onsubmit = async ev => {
+  ev.preventDefault();
+  const cuenta_id = $('input[name=n-cta]:checked')?.value;
+  const importe = parseImporte($('#n-imp').value), fecha = $('#n-fecha').value;
+  if (!cuenta_id) return showErr('#n-form-err', 'Elegí una cuenta.');
+  if (!(importe > 0)) return showErr('#n-form-err', 'Ingresá un importe mayor a cero.');
+  if (!fecha) return showErr('#n-form-err', 'Ingresá la fecha.');
+  showErr('#n-form-err', ''); $('#n-ok').disabled = true;
+  const datos = { cuenta_id, importe, fecha, observacion: $('#n-obs').value.trim() || null };
+  try {
+    const q = state.editIng
+      ? sb.from('ingresos').update(datos).eq('id', state.editIng.id)
+      : sb.from('ingresos').insert({ ...datos, espacio_id: state.esp });
+    const { error } = await q;
+    if (error) throw error;
+    localStorage.setItem('ultimaCuenta', cuenta_id);
+    toast(state.editIng ? 'Cambios guardados' : 'Ingreso guardado');
+    limpiarFormIng();
+    cargarIngresos();
+  } catch (e) { showErr('#n-form-err', traducirError(e)); }
+  $('#n-ok').disabled = false;
+};
+
+$('#n-del').onclick = async () => {
+  if (!state.editIng || !confirm('¿Eliminar este ingreso?')) return;
+  const { error } = await sb.from('ingresos').delete().eq('id', state.editIng.id);
+  if (error) return showErr('#n-form-err', traducirError(error));
+  toast('Ingreso eliminado');
+  limpiarFormIng();
+  cargarIngresos();
+};
+
+/* ----- administrar cuentas ----- */
+function renderPanelCuentas(){
+  $('#n-cta-lista').innerHTML = `<div class="filas">${state.cuentas.map(c =>
+    `<button type="button" class="mov ${c.activa ? '' : 'off'}" data-id="${c.id}">${ico(icoCuenta(c), COLOR_DEF)}
+      <span class="t"><strong>${esc(c.nombre)}${c.activa ? '' : ' (inactiva)'}</strong></span>
+      <i class="ti ti-chevron-right muted" aria-hidden="true"></i></button>`).join('')}</div>`;
+  $$('#n-cta-lista .mov').forEach(b => b.onclick = () => abrirCtaForm(cuenta(b.dataset.id)));
+}
+function verListaCuentas(){
+  $('#n-cta-form').hidden = true;
+  $('#n-cta-lista').hidden = false;
+  $('#n-cta-nueva').hidden = false;
+  renderPanelCuentas();
+}
+function abrirCtaForm(c = null){
+  state.editCta = c;
+  showErr('#n-cta-err', '');
+  $('#n-cta-nombre').value = c?.nombre || '';
+  $('#n-cta-activa').checked = c ? c.activa : true;
+  $('#n-cta-activa-wrap').hidden = !c;
+  $('#n-cta-del').hidden = !c;
+  $('#n-cta-lista').hidden = true;
+  $('#n-cta-nueva').hidden = true;
+  $('#n-cta-form').hidden = false;
+  $('#n-cta-nombre').focus();
+}
+async function trasCambioCuentas(){
+  await loadCuentas();
+  verListaCuentas();
+  chipsCuentas($('input[name=n-cta]:checked')?.value || state.cuentas.find(c => c.activa)?.id);
+  cargarIngresos();
+}
+$('#n-admin-cuentas').onclick = () => {
+  $('#n-cuentas-panel').hidden = false;
+  verListaCuentas();
+  $('#n-cuentas-panel').scrollIntoView({ behavior:'smooth', block:'start' });
+};
+$('#n-cta-cerrar').onclick = () => $('#n-cuentas-panel').hidden = true;
+$('#n-cta-nueva').onclick = () => abrirCtaForm();
+$('#n-cta-cancel').onclick = verListaCuentas;
+
+$('#n-cta-ok').onclick = async () => {
+  const nombre = $('#n-cta-nombre').value.trim();
+  const activa = $('#n-cta-activa').checked;
+  const c = state.editCta;
+  if (!nombre) return showErr('#n-cta-err', 'Ingresá un nombre.');
+  if (c && c.activa && !activa && state.cuentas.filter(x => x.activa).length === 1)
+    return showErr('#n-cta-err', 'Tiene que quedar al menos una cuenta activa.');
+  $('#n-cta-ok').disabled = true;
+  try {
+    const q = c ? sb.from('cuentas').update({ nombre, activa }).eq('id', c.id) : sb.from('cuentas').insert({ nombre });
+    const { error } = await q;
+    if (error) throw error;
+    toast('Cuenta guardada');
+    await trasCambioCuentas();
+  } catch (e) { showErr('#n-cta-err', traducirError(e, 'cuenta')); }
+  $('#n-cta-ok').disabled = false;
+};
+
+$('#n-cta-del').onclick = async () => {
+  const c = state.editCta;
+  if (!c) return;
+  if (state.cuentas.length === 1) return showErr('#n-cta-err', 'Tiene que quedar al menos una cuenta.');
+  if (!confirm(`¿Eliminar la cuenta ${c.nombre}?`)) return;
+  const { error } = await sb.from('cuentas').delete().eq('id', c.id);
+  if (error) return showErr('#n-cta-err', traducirError(error, 'cuenta'));
+  toast('Cuenta eliminada');
+  await trasCambioCuentas();
 };
 
 /* ================= ARRANQUE ================= */
