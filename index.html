@@ -88,8 +88,7 @@ h2{font-size:15px; font-weight:600; margin:28px 0 8px; color:var(--title)}
 /* selector de espacio */
 .esp-bar{display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:0 8px 0 14px; margin-bottom:20px; max-width:100%}
 .esp-bar i{color:var(--accent); font-size:18px}
-.esp-bar select{border:0; background:transparent; min-height:40px; padding:8px 4px; font-weight:500; width:auto; max-width:240px}
-.esp-bar select:focus{outline:none}
+.esp-bar .nsel{border:0; background:transparent; min-height:40px; padding:8px 4px; font-weight:500; width:auto; max-width:240px; gap:6px; color:var(--ink)}
 
 /* ---------- controles ---------- */
 .f{display:block; font-size:13px; color:var(--muted); margin:0 0 6px}
@@ -195,8 +194,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
 .preview{display:flex; align-items:center; gap:12px; margin-bottom:16px; color:var(--muted); font-size:14px}
 
 /* ---------- filtros múltiples y gráfico ---------- */
-.msel{display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px 12px; min-height:46px; text-align:left}
-.msel span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.msel,.nsel{display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px 12px; min-height:46px; text-align:left}
+.msel span,.nsel span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .msel.activo{border-color:var(--accent); color:var(--accent); font-weight:500}
 .sheet{position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:40; display:flex; align-items:flex-end; justify-content:center}
 .sheet-box{background:var(--surface); width:100%; max-width:440px; max-height:80vh; display:flex; flex-direction:column; border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
@@ -630,6 +629,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent); outline:none
   <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="catsheet-tit">
     <div class="sheet-head"><strong id="catsheet-tit">Categoría</strong><button type="button" class="link" id="catsheet-cerrar">Cerrar</button></div>
     <div class="sheet-list" id="catsheet-list"></div>
+  </div>
+</div>
+
+<div class="sheet" id="optsheet" hidden>
+  <div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="optsheet-tit">
+    <div class="sheet-head"><strong id="optsheet-tit"></strong><button type="button" class="link" id="optsheet-cerrar">Cerrar</button></div>
+    <div class="sheet-list" id="optsheet-list"></div>
   </div>
 </div>
 
@@ -2217,6 +2223,66 @@ $('#n-cta-del').onclick = async () => {
   toast('Cuenta eliminada');
   await trasCambioCuentas();
 };
+
+/* ================= LISTAS CON LOS COLORES DE LA APP ================= */
+/* Las listas desplegables del celu siguen el modo oscuro del teléfono y no el de la app.
+   Cada <select> se reemplaza por un botón que abre un panel propio. El <select> queda
+   oculto guardando el valor, así el resto del código sigue funcionando igual. */
+const _valorSelect = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+let selAbierto = null;
+function tituloSelect(sel){
+  return sel.getAttribute('aria-label') || document.querySelector(`label[for="${sel.id}-btn"]`)?.textContent.trim() || 'Elegí una opción';
+}
+function mejorarSelect(sel){
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nsel';
+  btn.id = sel.id + '-btn';
+  btn.innerHTML = '<span></span><i class="ti ti-chevron-down" aria-hidden="true"></i>';
+  sel.after(btn);
+  sel.hidden = true;
+  const lbl = document.querySelector(`label[for="${sel.id}"]`);
+  if (lbl) lbl.htmlFor = btn.id; else btn.setAttribute('aria-label', tituloSelect(sel));
+  const pintar = () => { btn.firstChild.textContent = sel.selectedOptions[0]?.textContent || ''; };
+  Object.defineProperty(sel, 'value', { configurable: true,
+    get(){ return _valorSelect.get.call(this); },
+    set(v){ _valorSelect.set.call(this, v); pintar(); } });
+  new MutationObserver(pintar).observe(sel, { childList: true, subtree: true });
+  sel.addEventListener('change', pintar);
+  btn.onclick = () => abrirOptSheet(sel);
+  pintar();
+}
+function abrirOptSheet(sel){
+  selAbierto = sel;
+  $('#optsheet-tit').textContent = tituloSelect(sel);
+  let h = '';
+  [...sel.children].forEach(n => {
+    const ops = n.tagName === 'OPTGROUP' ? [...n.children] : [n];
+    if (n.tagName === 'OPTGROUP') h += `<div class="sheet-sec">${esc(n.label)}</div>`;
+    ops.forEach(o => {
+      const gr = sel.id === 'k-grupo' && grupo(o.value);
+      h += `<button type="button" class="cat-item ${o.value === sel.value ? 'on' : ''}" data-v="${esc(o.value)}">${gr ? ico(gr.icono, gr.color) : ''}<span>${esc(o.textContent)}</span></button>`;
+    });
+  });
+  $('#optsheet-list').innerHTML = h || '<p class="muted">No hay opciones.</p>';
+  $('#optsheet').hidden = false;
+  ($('#optsheet-list .cat-item.on') || $('#optsheet-list .cat-item'))?.focus();
+}
+const cerrarOptSheet = () => { $('#optsheet').hidden = true; };
+$('#optsheet-cerrar').onclick = cerrarOptSheet;
+$('#optsheet').onclick = e => {
+  if (e.target.id === 'optsheet') return cerrarOptSheet();
+  const b = e.target.closest('.cat-item');
+  if (!b || !selAbierto) return;
+  const sel = selAbierto;
+  cerrarOptSheet();
+  document.getElementById(sel.id + '-btn')?.focus();
+  if (b.dataset.v === sel.value) return;
+  sel.value = b.dataset.v;
+  sel.dispatchEvent(new Event('change'));
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarOptSheet(); });
+$$('select').forEach(sel => { if (sel.id !== 'g-cat') mejorarSelect(sel); });
 
 /* ================= ARRANQUE ================= */
 sb.auth.onAuthStateChange((_ev, session) => setSession(session));
